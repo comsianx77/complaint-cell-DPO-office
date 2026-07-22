@@ -1,0 +1,1339 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DPO Office Sahiwal - Complaint Management System</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-dark: #1e293b;
+            --secondary: #0f766e;
+            --bg-gray: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+            --text-dark: #0f172a;
+            --text-muted: #64748b;
+            
+            /* Status Colors */
+            --status-pending: #ef4444;
+            --status-interim: #f59e0b;
+            --status-action: #10b981;
+            --status-filed: #6b7280;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-gray);
+            color: var(--text-dark);
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #0f172a 100%);
+            color: white;
+            padding: 24px 32px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        header p {
+            font-size: 0.9rem;
+            opacity: 0.85;
+            margin-top: 4px;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            background: none;
+            border: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Metric Cards Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .metric-card.pending { border-left-color: var(--status-pending); }
+        .metric-card.interim { border-left-color: var(--status-interim); }
+        .metric-card.action { border-left-color: var(--status-action); }
+        .metric-card.filed { border-left-color: var(--status-filed); }
+
+        .metric-card .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card .value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 8px;
+            color: var(--text-dark);
+        }
+
+        /* Layout Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 992px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Section */
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            margin-bottom: 16px;
+            color: var(--text-dark);
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 10px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        th {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: #f8fafc;
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .badge-pending { background-color: #fee2e2; color: #991b1b; }
+        .badge-interim { background-color: #fef3c7; color: #92400e; }
+        .badge-action { background-color: #d1fae5; color: #065f46; }
+        .badge-filed { background-color: #f3f4f6; color: #374151; }
+
+        /* Controls & Buttons */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .controls-right {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .search-input {
+            padding: 8px 14px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            width: 240px;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+        }
+
+        .btn-excel {
+            background-color: #166534;
+            color: white;
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background-color 0.2s ease;
+        }
+
+        .btn-excel:hover {
+            background-color: #15803d;
+        }
+
+        .btn-secondary {
+            background-color: #e2e8f0;
+            color: var(--text-dark);
+            border: none;
+            padding: 9px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background-color: #cbd5e1;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .btn-edit {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-edit:hover {
+            background-color: #1e3a8a;
+            color: white;
+            border-color: #1e3a8a;
+        }
+
+        .btn-print-row {
+            background-color: #ecfdf5;
+            color: #047857;
+            border: 1px solid #a7f3d0;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-print-row:hover {
+            background-color: #059669;
+            color: white;
+            border-color: #059669;
+        }
+
+        /* Readonly Inputs */
+        .readonly-input {
+            background-color: #f1f5f9;
+            color: #475569;
+            cursor: not-allowed;
+        }
+
+        /* Modal Popup Styling */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.55);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(2px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 650px;
+            padding: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            font-size: 1.2rem;
+            color: var(--primary-dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .form-group label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            border-color: var(--primary);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 16px;
+        }
+
+        /* Settings Grid */
+        .settings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .list-group {
+            list-style: none;
+        }
+
+        .list-group li {
+            padding: 8px 12px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        .list-group li:last-child {
+            border-bottom: none;
+        }
+
+        /* RECEIPT STYLING */
+        .receipt-card {
+            background: #fff;
+            border: 2px solid #0f172a;
+            padding: 24px;
+            border-radius: 8px;
+            color: #000;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px double #000;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+        }
+
+        .receipt-header h2 {
+            font-size: 1.3rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #0f172a;
+        }
+
+        .receipt-header p {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #475569;
+        }
+
+        .receipt-body-table {
+            width: 100%;
+            margin-bottom: 20px;
+            border-collapse: collapse;
+        }
+
+        .receipt-body-table td {
+            padding: 8px 6px;
+            border-bottom: 1px dashed #cbd5e1;
+            font-size: 0.9rem;
+            white-space: normal;
+        }
+
+        .receipt-body-table td.label-cell {
+            font-weight: bold;
+            width: 35%;
+            color: #334155;
+            text-transform: uppercase;
+            font-size: 0.78rem;
+        }
+
+        .receipt-footer {
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            padding-top: 20px;
+        }
+
+        .signature-box {
+            text-align: center;
+            border-top: 1px solid #000;
+            width: 180px;
+            padding-top: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* AUTH LOGIN OVERLAY */
+        #authOverlay {
+            background: rgba(15, 23, 42, 0.9);
+            z-index: 9999;
+        }
+
+        .login-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        .login-card h2 {
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin-bottom: 8px;
+        }
+
+        .login-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            display: none;
+            font-weight: 600;
+        }
+
+        /* PRINT MEDIA CONTROL */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #receiptModal, #receiptModal * {
+                visibility: visible;
+            }
+            #receiptModal {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: auto;
+                background: white;
+            }
+            .modal {
+                box-shadow: none;
+                border: none;
+                width: 100%;
+                max-width: 100%;
+                padding: 0;
+            }
+            .modal-header, .modal-footer {
+                display: none !important;
+            }
+            .receipt-card {
+                border: 2px solid #000;
+            }
+        }
+
+        footer {
+            margin: 40px 0 20px 0;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            color: #718096;
+        }
+
+    </style>
+</head>
+<body>
+
+<!-- AUTHENTICATION OVERLAY -->
+<div class="modal-overlay active" id="authOverlay">
+    <div class="login-card">
+        <h2>DPO OFFICE SAHIWAL</h2>
+        <p>Enter System Credentials to Access</p>
+        <form onsubmit="authenticateUser(event)">
+            <div class="form-group" style="margin-bottom: 14px;">
+                <label style="text-align: left;">Username</label>
+                <input type="text" id="authUsername" placeholder="Enter Username" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label style="text-align: left;">Password</label>
+                <input type="password" id="authPassword" placeholder="Enter Password" required>
+            </div>
+            <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; padding: 10px;">Login to Portal</button>
+            <div id="loginError" class="error-msg">Invalid Username or Password!</div>
+        </form>
+    </div>
+</div>
+
+<div class="container">
+    <!-- Header -->
+    <header>
+        <h1>DPO OFFICE SAHIWAL COMPLAINT CELL</h1>
+        <p>Analytical Dashboard & Complaint Tracking System</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('dashboard')">Dashboard</button>
+        <button class="tab-btn" onclick="switchTab('logs')">Complaint Logs</button>
+        <button class="tab-btn" onclick="switchTab('settings')">Settings & Reference</button>
+    </div>
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="dashboard" class="tab-content active">
+        <!-- Metric Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="label">Total Complaints</div>
+                <div class="value" id="kpi-total">0</div>
+            </div>
+            <div class="metric-card pending">
+                <div class="label">Pending</div>
+                <div class="value" id="kpi-pending">0</div>
+            </div>
+            <div class="metric-card interim">
+                <div class="label">Interim</div>
+                <div class="value" id="kpi-interim">0</div>
+            </div>
+            <div class="metric-card action">
+                <div class="label">Action Taken</div>
+                <div class="value" id="kpi-action">0</div>
+            </div>
+            <div class="metric-card filed">
+                <div class="label">Filed</div>
+                <div class="value" id="kpi-filed">0</div>
+            </div>
+        </div>
+
+        <!-- Analytical Breakdown Grid -->
+        <div class="dashboard-grid">
+            <!-- Status Breakdown -->
+            <div class="card">
+                <h3>Status Breakdown</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th style="text-align: right;">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge badge-pending">Pending</span></td>
+                            <td style="text-align: right; font-weight: bold;" id="status-cnt-pending">0</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-filed">Filed</span></td>
+                            <td style="text-align: right; font-weight: bold;" id="status-cnt-filed">0</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-action">Action Taken</span></td>
+                            <td style="text-align: right; font-weight: bold;" id="status-cnt-action">0</td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge badge-interim">Interim</span></td>
+                            <td style="text-align: right; font-weight: bold;" id="status-cnt-interim">0</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Category Breakdown -->
+            <div class="card">
+                <h3>Complaints by Category</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th style="text-align: right;">Count</th>
+                        </tr>
+                    </thead>
+                    <tbody id="categoryBreakdownBody">
+                        <tr><td>Theft / Robbery</td><td style="text-align: right; font-weight: bold;" data-cat="Theft / Robbery">0</td></tr>
+                        <tr><td>Property Dispute</td><td style="text-align: right; font-weight: bold;" data-cat="Property Dispute">0</td></tr>
+                        <tr><td>Women Harassment</td><td style="text-align: right; font-weight: bold;" data-cat="Women Harassment">0</td></tr>
+                        <tr><td>Police Conduct</td><td style="text-align: right; font-weight: bold;" data-cat="Police Conduct">0</td></tr>
+                        <tr><td>Investigation Delay</td><td style="text-align: right; font-weight: bold;" data-cat="Investigation Delay">0</td></tr>
+                        <tr><td>Fraud / Financial</td><td style="text-align: right; font-weight: bold;" data-cat="Fraud / Financial">0</td></tr>
+                        <tr><td>General Grievance</td><td style="text-align: right; font-weight: bold;" data-cat="General Grievance">0</td></tr>
+                        <tr><td>GangRape/Rape/Sodomey/Child Abuse</td><td style="text-align: right; font-weight: bold;" data-cat="GangRape/Rape/Sodomey/Child Abuse">0</td></tr>
+                        <tr><td>Abduction of child/women/Men</td><td style="text-align: right; font-weight: bold;" data-cat="Abduction of child/women/Men">0</td></tr>
+                        <tr><td>Recovery of Stolen Property</td><td style="text-align: right; font-weight: bold;" data-cat="Recovery of Stolen Property">0</td></tr>
+                        <tr><td>Hurt Cases</td><td style="text-align: right; font-weight: bold;" data-cat="Hurt Cases">0</td></tr>
+                        <tr><td>Miscellaneous</td><td style="text-align: right; font-weight: bold;" data-cat="Miscellaneous">0</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: COMPLAINT LOGS -->
+    <div id="logs" class="tab-content">
+        <div class="card">
+            <div class="table-controls">
+                <h3>Complaint Registration Logs</h3>
+                <div class="controls-right">
+                    <input type="text" id="searchInput" class="search-input" onkeyup="filterTable()" placeholder="Search complaints...">
+                    <button class="btn-excel" onclick="exportToExcel()">📊 Export Excel</button>
+                    <button class="btn-primary" onclick="openAddModal()">+ Add New Complaint</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="complaintsTable">
+                    <thead>
+                        <tr>
+                            <th>Actions</th>
+                            <th>ID</th>
+                            <th>Date & Time Received</th>
+                            <th>Complainant Name</th>
+                            <th>CNIC No</th>
+                            <th>Contact No</th>
+                            <th>Category</th>
+                            <th>Assigned Officer</th>
+                            <th>Status</th>
+                            <th>Resolution Date</th>
+                            <th>Days Open</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- Entries reset to Nill -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 3: SETTINGS -->
+    <div id="settings" class="tab-content">
+        <div class="settings-grid">
+            <!-- Complaint Categories -->
+            <div class="card">
+                <h3>Complaint Categories</h3>
+                <ul class="list-group">
+                    <li>Theft / Robbery</li>
+                    <li>Property Dispute</li>
+                    <li>Women Harassment</li>
+                    <li>Police Conduct</li>
+                    <li>Investigation Delay</li>
+                    <li>Fraud / Financial</li>
+                    <li>General Grievance</li>
+                    <li>GangRape/Rape/Sodomey/Child Abuse</li>
+                    <li>Abduction of child/women/Men</li>
+                    <li>Recovery of Stolen Property</li>
+                    <li>Hurt Cases</li>
+                    <li>Miscellaneous</li>
+                </ul>
+            </div>
+
+            <!-- Status Options -->
+            <div class="card">
+                <h3>Status Options</h3>
+                <ul class="list-group">
+                    <li><span class="badge badge-pending">Pending</span></li>
+                    <li><span class="badge badge-filed">Filed</span></li>
+                    <li><span class="badge badge-action">Action Taken</span></li>
+                    <li><span class="badge badge-interim">Interim</span></li>
+                </ul>
+            </div>
+
+            <!-- Assigned Cells / Desks -->
+            <div class="card">
+                <h3>Assigned Cells / Officers / SHOs</h3>
+                <ul class="list-group" style="max-height: 400px; overflow-y: auto;">
+                    <li>SP Investigation</li>
+                    <li>SDPO City Circle</li>
+                    <li>SDPO Saddar Circle</li>
+                    <li>SDPO CCW Circle</li>
+                    <li>DSP Legal I</li>
+                    <li>DSP Legal II</li>
+                    <li>DSP/HQ</li>
+                    <li>DSP/OCU</li>
+                    <li>SHO CITY SAHIWAL</li>
+                    <li>SHO CIVIL LINE</li>
+                    <li>SHO FATEHSHER</li>
+                    <li>SHO GHALLA MANDI</li>
+                    <li>SHO FAREED TOWN</li>
+                    <li>SHO HARRAPA</li>
+                    <li>SHO YOUSAF WALA</li>
+                    <li>SHO NOORSHAH</li>
+                    <li>SHO BAHDAR SHAH</li>
+                    <li>SHO DERA RAHIM</li>
+                    <li>SHO KAMEER</li>
+                    <li>SHO SADDAR CCW</li>
+                    <li>SHO CITY CCW</li>
+                    <li>SHO SHAHKOT</li>
+                    <li>SHO KASSOWAL</li>
+                    <li>SHO GHAZI ABAD</li>
+                    <li>SHO OKANWALA</li>
+                    <li>IT Branch</li>
+                    <li>Security Branch</li>
+                    <li>Reader Branch</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ADD/EDIT COMPLAINT MODAL -->
+<div class="modal-overlay" id="complaintModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 id="modalTitle">Register New Complaint</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <form id="complaintForm" onsubmit="saveComplaint(event)">
+            <input type="hidden" id="editRowId">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Complaint ID</label>
+                    <input type="text" id="modalId" readonly class="readonly-input">
+                </div>
+                <div class="form-group">
+                    <label>Date & Time Received</label>
+                    <input type="text" id="modalDate" readonly class="readonly-input">
+                </div>
+                <div class="form-group">
+                    <label>Complainant Name</label>
+                    <input type="text" id="modalName" placeholder="Enter Full Name" required>
+                </div>
+                <div class="form-group">
+                    <label>CNIC Number</label>
+                    <input type="text" id="modalCnic" placeholder="xxxxx-xxxxxxx-x" required>
+                </div>
+                <div class="form-group">
+                    <label>Contact Number</label>
+                    <input type="text" id="modalContact" placeholder="03xxxxxxxxx" required>
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select id="modalCategory" required>
+                        <option value="">Select Category</option>
+                        <option>Theft / Robbery</option>
+                        <option>Property Dispute</option>
+                        <option>Women Harassment</option>
+                        <option>Police Conduct</option>
+                        <option>Investigation Delay</option>
+                        <option>Fraud / Financial</option>
+                        <option>General Grievance</option>
+                        <option>GangRape/Rape/Sodomey/Child Abuse</option>
+                        <option>Abduction of child/women/Men</option>
+                        <option>Recovery of Stolen Property</option>
+                        <option>Hurt Cases</option>
+                        <option>Miscellaneous</option>
+                    </select>
+                </div>
+                <div class="form-group full-width">
+                    <label>Assigned Officer / Desk</label>
+                    <select id="modalOfficer" required>
+                        <option value="">Select Officer/Branch</option>
+                        <option>SP Investigation</option>
+                        <option>SDPO City Circle</option>
+                        <option>SDPO Saddar Circle</option>
+                        <option>SDPO CCW Circle</option>
+                        <option>DSP Legal I</option>
+                        <option>DSP Legal II</option>
+                        <option>DSP/HQ</option>
+                        <option>DSP/OCU</option>
+                        <option>SHO CITY SAHIWAL</option>
+                        <option>SHO CIVIL LINE</option>
+                        <option>SHO FATEHSHER</option>
+                        <option>SHO GHALLA MANDI</option>
+                        <option>SHO FAREED TOWN</option>
+                        <option>SHO HARRAPA</option>
+                        <option>SHO YOUSAF WALA</option>
+                        <option>SHO NOORSHAH</option>
+                        <option>SHO BAHDAR SHAH</option>
+                        <option>SHO DERA RAHIM</option>
+                        <option>SHO KAMEER</option>
+                        <option>SHO SADDAR CCW</option>
+                        <option>SHO CITY CCW</option>
+                        <option>SHO SHAHKOT</option>
+                        <option>SHO KASSOWAL</option>
+                        <option>SHO GHAZI ABAD</option>
+                        <option>SHO OKANWALA</option>
+                        <option>IT Branch</option>
+                        <option>Security Branch</option>
+                        <option>Reader Branch</option>
+                    </select>
+                </div>
+                <!-- Status & Automated Resolution details -->
+                <div class="form-group" id="statusGroup" style="display:none;">
+                    <label>Current Status</label>
+                    <select id="modalStatus" onchange="autoCalculateResolution()">
+                        <option value="Pending">Pending</option>
+                        <option value="Interim">Interim</option>
+                        <option value="Action Taken">Action Taken</option>
+                        <option value="Filed">Filed</option>
+                    </select>
+                </div>
+                <div class="form-group" id="resDateGroup" style="display:none;">
+                    <label>Resolution Date (Auto)</label>
+                    <input type="text" id="modalResDate" readonly class="readonly-input">
+                </div>
+                <div class="form-group full-width" id="daysOpenGroup" style="display:none;">
+                    <label>Days Open (Auto Calculated)</label>
+                    <input type="text" id="modalDaysOpen" readonly class="readonly-input">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                <button type="submit" class="btn-primary" id="saveBtn">Save Complaint</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- PRINT RECEIPT MODAL -->
+<div class="modal-overlay" id="receiptModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>Complaint Acknowledgement Receipt</h3>
+            <button class="close-btn" onclick="closeReceiptModal()">&times;</button>
+        </div>
+        <div class="receipt-card">
+            <div class="receipt-header">
+                <h2>DPO OFFICE SAHIWAL</h2>
+                <p>PUBLIC COMPLAINT CELL ACKNOWLEDGEMENT RECEIPT</p>
+            </div>
+            <table class="receipt-body-table">
+                <tr>
+                    <td class="label-cell">Complaint ID:</td>
+                    <td><strong id="rcptId">--</strong></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Date & Time Received:</td>
+                    <td id="rcptDate">--</td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Complainant Name:</td>
+                    <td id="rcptName">--</td>
+                </tr>
+                <tr>
+                    <td class="label-cell">CNIC Number:</td>
+                    <td id="rcptCnic">--</td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Contact Number:</td>
+                    <td id="rcptContact">--</td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Category:</td>
+                    <td id="rcptCategory">--</td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Assigned Officer:</td>
+                    <td id="rcptOfficer">--</td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Current Status:</td>
+                    <td id="rcptStatus">--</td>
+                </tr>
+            </table>
+            <div class="receipt-footer">
+                <div style="font-size: 0.75rem; color: #64748b;">
+                    * Keep this receipt for tracking your complaint status.<br>
+                    Generated on: <span id="rcptPrintDate">--</span>
+                </div>
+                <div class="signature-box">
+                    Incharge Complaint Cell<br>DPO Office Sahiwal
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-secondary" onclick="closeReceiptModal()">Close</button>
+            <button type="button" class="btn-primary" onclick="window.print()">🖨️ Print Receipt</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Hardcoded credentials for simple protection
+    const DEFAULT_USER = "admin";
+    const DEFAULT_PASS = "dpo123";
+
+    function authenticateUser(e) {
+        e.preventDefault();
+        const userInput = document.getElementById('authUsername').value;
+        const passInput = document.getElementById('authPassword').value;
+        const errorDiv = document.getElementById('loginError');
+
+        if (userInput === DEFAULT_USER && passInput === DEFAULT_PASS) {
+            document.getElementById('authOverlay').classList.remove('active');
+            errorDiv.style.display = "none";
+        } else {
+            errorDiv.style.display = "block";
+        }
+    }
+
+    let complaintCounter = 1;
+    let isEditMode = false;
+
+    function getCurrentDateTimeFormatted() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        
+        let hours = now.getHours();
+        const minutes = String(now.getMinutes()).padStart(2, '0');
+        const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12;
+        hours = hours ? hours : 12;
+        const formattedHours = String(hours).padStart(2, '0');
+
+        return `${year}-${month}-${day} ${formattedHours}:${minutes} ${ampm}`;
+    }
+
+    function getTodayDateFormatted() {
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = String(now.getMonth() + 1).padStart(2, '0');
+        const day = String(now.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    function calculateDaysBetween(startDateStr, endDateObj = new Date()) {
+        const datePart = startDateStr.split(' ')[0];
+        const start = new Date(datePart);
+        const end = new Date(endDateObj);
+        
+        start.setHours(0,0,0,0);
+        end.setHours(0,0,0,0);
+
+        const diffTime = Math.abs(end - start);
+        return Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function autoCalculateResolution() {
+        const status = document.getElementById('modalStatus').value;
+        const dateReceivedStr = document.getElementById('modalDate').value;
+
+        if (status === 'Action Taken' || status === 'Filed') {
+            const todayStr = getTodayDateFormatted();
+            const days = calculateDaysBetween(dateReceivedStr, new Date());
+            
+            document.getElementById('modalResDate').value = todayStr;
+            document.getElementById('modalDaysOpen').value = days + " Days";
+        } else {
+            const days = calculateDaysBetween(dateReceivedStr, new Date());
+            document.getElementById('modalResDate').value = "Pending";
+            document.getElementById('modalDaysOpen').value = days + " Days (Active)";
+        }
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function filterTable() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toUpperCase();
+        const table = document.getElementById("complaintsTable");
+        const tr = table.getElementsByTagName("tr");
+
+        for (let i = 1; i < tr.length; i++) {
+            let visible = false;
+            const td = tr[i].getElementsByTagName("td");
+            for (let j = 0; j < td.length; j++) {
+                if (td[j]) {
+                    if (td[j].textContent.toUpperCase().indexOf(filter) > -1) {
+                        visible = true;
+                        break;
+                    }
+                }
+            }
+            tr[i].style.display = visible ? "" : "none";
+        }
+    }
+
+    function openAddModal() {
+        isEditMode = false;
+        document.getElementById('modalTitle').innerText = "Register New Complaint";
+        document.getElementById('saveBtn').innerText = "Submit Complaint";
+        document.getElementById('editRowId').value = "";
+
+        const idFormatted = "CO-2026-" + String(complaintCounter).padStart(4, '0');
+        document.getElementById('modalId').value = idFormatted;
+        
+        document.getElementById('modalDate').value = getCurrentDateTimeFormatted();
+        
+        document.getElementById('statusGroup').style.display = "none";
+        document.getElementById('resDateGroup').style.display = "none";
+        document.getElementById('daysOpenGroup').style.display = "none";
+
+        document.getElementById('complaintModal').classList.add('active');
+    }
+
+    function openEditModal(complaintId) {
+        isEditMode = true;
+        document.getElementById('modalTitle').innerText = "Edit Complaint: " + complaintId;
+        document.getElementById('saveBtn').innerText = "Update Complaint";
+        document.getElementById('editRowId').value = complaintId;
+
+        const row = document.getElementById('row-' + complaintId);
+        const cells = row.getElementsByTagName('td');
+
+        document.getElementById('modalId').value = complaintId;
+        document.getElementById('modalDate').value = cells[2].innerText;
+        document.getElementById('modalName').value = cells[3].innerText;
+        document.getElementById('modalCnic').value = cells[4].innerText;
+        document.getElementById('modalContact').value = cells[5].innerText;
+        document.getElementById('modalCategory').value = cells[6].innerText;
+        document.getElementById('modalOfficer').value = cells[7].innerText;
+
+        const currentStatus = cells[8].querySelector('.badge').innerText;
+        document.getElementById('modalStatus').value = currentStatus;
+
+        document.getElementById('statusGroup').style.display = "flex";
+        document.getElementById('resDateGroup').style.display = "flex";
+        document.getElementById('daysOpenGroup').style.display = "flex";
+
+        autoCalculateResolution();
+
+        document.getElementById('complaintModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('complaintModal').classList.remove('active');
+        document.getElementById('complaintForm').reset();
+    }
+
+    function printReceipt(complaintId) {
+        const row = document.getElementById('row-' + complaintId);
+        const cells = row.getElementsByTagName('td');
+
+        document.getElementById('rcptId').innerText = complaintId;
+        document.getElementById('rcptDate').innerText = cells[2].innerText;
+        document.getElementById('rcptName').innerText = cells[3].innerText;
+        document.getElementById('rcptCnic').innerText = cells[4].innerText;
+        document.getElementById('rcptContact').innerText = cells[5].innerText;
+        document.getElementById('rcptCategory').innerText = cells[6].innerText;
+        document.getElementById('rcptOfficer').innerText = cells[7].innerText;
+        document.getElementById('rcptStatus').innerText = cells[8].querySelector('.badge').innerText;
+        
+        document.getElementById('rcptPrintDate').innerText = getCurrentDateTimeFormatted();
+
+        document.getElementById('receiptModal').classList.add('active');
+    }
+
+    function closeReceiptModal() {
+        document.getElementById('receiptModal').classList.remove('active');
+    }
+
+    function getBadgeHtml(status) {
+        let badgeClass = 'badge-pending';
+        if (status === 'Action Taken') badgeClass = 'badge-action';
+        else if (status === 'Interim') badgeClass = 'badge-interim';
+        else if (status === 'Filed') badgeClass = 'badge-filed';
+
+        return `<span class="badge ${badgeClass}">${status}</span>`;
+    }
+
+    function saveComplaint(e) {
+        e.preventDefault();
+
+        const id = document.getElementById('modalId').value;
+        const dateTime = document.getElementById('modalDate').value;
+        const name = document.getElementById('modalName').value;
+        const cnic = document.getElementById('modalCnic').value;
+        const contact = document.getElementById('modalContact').value;
+        const category = document.getElementById('modalCategory').value;
+        const officer = document.getElementById('modalOfficer').value;
+
+        if (isEditMode) {
+            const complaintId = document.getElementById('editRowId').value;
+            const row = document.getElementById('row-' + complaintId);
+            const cells = row.getElementsByTagName('td');
+
+            const status = document.getElementById('modalStatus').value;
+            const resDate = document.getElementById('modalResDate').value;
+            const daysOpen = document.getElementById('modalDaysOpen').value;
+
+            cells[2].innerText = dateTime;
+            cells[3].innerText = name;
+            cells[4].innerText = cnic;
+            cells[5].innerText = contact;
+            cells[6].innerText = category;
+            cells[7].innerText = officer;
+            cells[8].innerHTML = getBadgeHtml(status);
+            cells[9].innerText = resDate;
+            cells[10].innerText = daysOpen;
+
+        } else {
+            const tbody = document.getElementById('logsTableBody');
+            const newRow = document.createElement('tr');
+            newRow.id = 'row-' + id;
+            
+            const initialDaysOpen = calculateDaysBetween(dateTime, new Date()) + " Days (Active)";
+
+            newRow.innerHTML = `
+                <td>
+                    <div class="action-btns">
+                        <button class="btn-edit" onclick="openEditModal('${id}')">✏️ Edit</button>
+                        <button class="btn-print-row" onclick="printReceipt('${id}')">🖨️ Print</button>
+                    </div>
+                </td>
+                <td><strong>${id}</strong></td>
+                <td>${dateTime}</td>
+                <td>${name}</td>
+                <td>${cnic}</td>
+                <td>${contact}</td>
+                <td>${category}</td>
+                <td>${officer}</td>
+                <td>${getBadgeHtml('Pending')}</td>
+                <td>Pending</td>
+                <td>${initialDaysOpen}</td>
+            `;
+
+            tbody.insertBefore(newRow, tbody.firstChild);
+            complaintCounter++;
+        }
+
+        recalculateDashboardMetrics();
+        closeModal();
+    }
+
+    function recalculateDashboardMetrics() {
+        const table = document.getElementById('complaintsTable');
+        const rows = table.querySelectorAll('tbody tr');
+        
+        let pending = 0, interim = 0, action = 0, filed = 0;
+        let categoryCounts = {};
+
+        rows.forEach(row => {
+            const cells = row.querySelectorAll('td');
+            if (cells.length > 8) {
+                const category = cells[6].innerText.trim();
+                const statusElem = cells[8].querySelector('.badge');
+                
+                if (category) {
+                    categoryCounts[category] = (categoryCounts[category] || 0) + 1;
+                }
+
+                if (statusElem) {
+                    const status = statusElem.innerText.trim();
+                    if (status === 'Pending') pending++;
+                    else if (status === 'Interim') interim++;
+                    else if (status === 'Action Taken') action++;
+                    else if (status === 'Filed') filed++;
+                }
+            }
+        });
+
+        const total = rows.length;
+
+        document.getElementById('kpi-total').innerText = total;
+        document.getElementById('kpi-pending').innerText = pending;
+        document.getElementById('kpi-interim').innerText = interim;
+        document.getElementById('kpi-action').innerText = action;
+        document.getElementById('kpi-filed').innerText = filed;
+
+        document.getElementById('status-cnt-pending').innerText = pending;
+        document.getElementById('status-cnt-interim').innerText = interim;
+        document.getElementById('status-cnt-action').innerText = action;
+        document.getElementById('status-cnt-filed').innerText = filed;
+
+        const catTds = document.querySelectorAll('#categoryBreakdownBody td[data-cat]');
+        catTds.forEach(td => {
+            const catName = td.getAttribute('data-cat');
+            td.innerText = categoryCounts[catName] || 0;
+        });
+    }
+
+    function exportToExcel() {
+        const table = document.getElementById("complaintsTable");
+        let csv = [];
+        
+        const headers = [];
+        const ths = table.querySelectorAll("thead th");
+        for (let i = 1; i < ths.length; i++) {
+            headers.push('"' + ths[i].innerText.replace(/"/g, '""') + '"');
+        }
+        csv.push(headers.join(","));
+
+        const rows = table.querySelectorAll("tbody tr");
+        rows.forEach(row => {
+            if (row.style.display !== "none") {
+                const rowData = [];
+                const tds = row.querySelectorAll("td");
+                for (let i = 1; i < tds.length; i++) {
+                    let text = tds[i].innerText.replace(/"/g, '""');
+                    rowData.push('"' + text.trim() + '"');
+                }
+                csv.push(rowData.join(","));
+            }
+        });
+
+        const csvContent = "data:text/csv;charset=utf-8,\uFEFF" + csv.join("\n");
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "DPO_Sahiwal_Complaint_Logs.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+</script>
+ <footer>
+        © 2026 IT BRANCH DPO OFFICE SAHIWAL. ALL RIGHTS RESERVED.
+    </footer>
+
+</body>
+</html>
